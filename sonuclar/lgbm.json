@@ -1,0 +1,27 @@
+{
+  "test": {
+    "mae": 0.4108,
+    "rmse": 0.572
+  },
+  "dogrulama": {
+    "mae": 0.4514,
+    "rmse": 0.6189
+  },
+  "agac": 355,
+  "egitim_sn": 0.8,
+  "onem": {
+    "son7_ayni_saat_ort": 0.3762,
+    "hafta_once": 0.1128,
+    "saat": 0.1104,
+    "iki_hafta_once": 0.0849,
+    "dun_ort": 0.0543,
+    "yilin_gunu": 0.0457,
+    "dun_son_saat": 0.0454,
+    "son7_ort": 0.041,
+    "dun_ayni_saat": 0.0387,
+    "dun_max": 0.0336,
+    "haftanin_gunu": 0.0313,
+    "iki_gun_once": 0.0201,
+    "ay": 0.0055
+  }
+}
