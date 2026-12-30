@@ -156,6 +156,18 @@
   "test_ortalama_kw": 0.9252,
   "toplam_saat": 34560,
   "eksik_saat": 431,
+  "sarkan_bosluk": {
+    "gun": 2,
+    "olculen_saat": 8,
+    "lightgbm": {
+      "mae": 0.4109,
+      "rmse": 0.5724
+    },
+    "lstm": {
+      "mae": 0.399,
+      "rmse": 0.6073
+    }
+  },
   "ilk_gun": "2006-12-17",
   "son_gun": "2010-11-25"
 }

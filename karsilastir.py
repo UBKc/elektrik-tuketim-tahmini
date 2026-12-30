@@ -25,8 +25,12 @@ if __name__ == "__main__":
     for ad, p in yontem.items():
         sonuc[ad]["saat_mae"] = [round(float(np.abs(p[:, h] - gercek[:, h])[o[:, h]].mean()), 3) for h in range(24)]
     eksik = int((~df["olculen"]).sum())
+    # bosluk onceki gunden sarkiyorsa doldurma bu gunun olcumunu de kullaniyor, o gunler olmadan da bakiyorum
+    sarkan = ~o[:, 0] & ~olc[ti - 1, 23] & o.any(1)
     bilgi = {"yontemler": sonuc, "test_gun": int(t.sum()), "test_olculen_saat": int(o.sum()),
              "test_ortalama_kw": round(float(gercek[o].mean()), 4), "toplam_saat": len(df), "eksik_saat": eksik,
+             "sarkan_bosluk": {"gun": int(sarkan.sum()), "olculen_saat": int(o[sarkan].sum()),
+                               **{ad: skor(yontem[ad][~sarkan], gercek[~sarkan], o[~sarkan]) for ad in ("lightgbm", "lstm")}},
              "ilk_gun": str(gunler[0].date()), "son_gun": str(gunler[-1].date())}
     Path("sonuclar/karsilastirma.json").write_text(json.dumps(bilgi, indent=2), encoding="utf-8")
     print(json.dumps({k: {"mae": v["mae"], "rmse": v["rmse"]} for k, v in sonuc.items()}), bilgi["test_gun"], eksik)
