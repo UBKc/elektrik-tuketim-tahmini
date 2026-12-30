@@ -9,7 +9,7 @@ Portfolyomdaki projeler görüntü ve metin üzerineydi. Zaman serisi tahminini 
 [UCI Individual Household Electric Power Consumption](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption) (CC BY 4.0). Fransa'da bir evin Aralık 2006 - Kasım 2010 arası dakikalık ölçümleri, yaklaşık 2 milyon satır. Ben sadece toplam aktif gücü (kW) kullandım.
 
 - Dakikalık veriyi **saatlik ortalamaya** çevirdim. Bir saatin yarısından azı ölçülmüşse o saati eksik saydım.
-- 34.560 saatin 431'i eksik. Modellerin girdisi için bu boşlukları doğrusal olarak doldurdum, ama **hatayı sadece gerçekten ölçülmüş saatlerde hesapladım**.
+- 34.560 saatin 431'i eksik. Modellerin girdisi için bu boşlukları doğrusal olarak doldurdum, ama **hatayı sadece gerçekten ölçülmüş saatlerde hesapladım**. Boşluğu iki ucundan doldurduğum için, ölçülmüş 3.345 test saatinin 8'inde girdiye sonraki ölçüm de karışıyor. O günleri çıkarınca MAE LightGBM'de 0,4109, LSTM'de 0,3990 oluyor, sıralama değişmiyor.
 - Bölmeyi zamana göre yaptım, karıştırmadım:
 
 | | Tarih | Gün |
@@ -57,7 +57,7 @@ LightGBM'i ikinci kez çalıştırınca birebir aynı sonucu verdi. LSTM'i farkl
 ## Çıkardığım sonuçlar
 
 - **İyi bir basit yöntemi geçmek zor.** Son 7 günün ortalaması, makine öğrenmesi modellerine çok yakın. LightGBM MAE'yi %4, LSTM %7 düşürüyor. Tek bir evin tüketimi çamaşır makinesi, fırın gibi cihazlara göre ani sıçramalar yapıyor ve bunları bir gün önceden bilmek mümkün değil. Örnek haftadaki 2 kW'lık sivri tepeleri hiçbir model yakalayamıyor.
-- **"En iyi model" hangi ölçüye baktığına göre değişiyor.** LSTM'i L1 kaybıyla eğittim, bu yüzden MAE'de önde. LightGBM kare hatayla eğitildi, RMSE'de önde. L1 kaybı ortancaya yakın, daha "düşük" tahminler üretiyor (grafikte yeşil çizgi gece daha alçakta). Hangisinin daha iyi olduğu, büyük hatanın ne kadar kötü sayıldığına bağlı.
+- **"En iyi model" hangi ölçüye baktığına göre değişiyor.** LSTM'i L1 kaybıyla eğittim, bu yüzden MAE'de önde. LightGBM kare hatayla eğitildi, RMSE'de önde. L1 kaybı ortancaya yakın, daha "düşük" tahminler üretiyor (örnek hafta grafiğinde yeşil çizgi gece daha alçakta). Hangisinin daha iyi olduğu, büyük hatanın ne kadar kötü sayıldığına bağlı.
 - **Hata saate göre çok değişiyor.** Gece 00-05 arası hata yaklaşık 0,21 kW, akşam 18-21 arası 0,57 kW. Akşamları insanlar evde ve cihaz kullanımı düzensiz.
 - **LightGBM'de en önemli özellik son 7 günün aynı saat ortalaması** (kazancın %38'i). Yani model büyük ölçüde zaten en iyi basit yöntemi alıp üzerine düzeltme yapıyor.
 - **LSTM çabuk ezberliyor.** Doğrulama hatası 9-10. epoch'ta en düşük, sonra yükseliyor. 40 epoch'un çoğu boşa gitti; en iyi epoch'u doğrulamaya göre seçtiğim için sonuca etkisi olmadı.
@@ -74,7 +74,10 @@ LightGBM'i ikinci kez çalıştırınca birebir aynı sonucu verdi. LSTM'i farkl
 
 ## Çalıştırma
 
+Sadece `lstm.py` NVIDIA ekran kartı istiyor. Windows'ta normal kurulum PyTorch'un işlemci sürümünü getirdiği için önce CUDA sürümünü kurmak gerekiyor. `lstm.py` çalıştırılmayacaksa ilk satır atlanabilir.
+
 ```
+pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 # household_power_consumption.txt dosyasini UCI sayfasindan indirip data/ klasorune koy
 python lgbm.py
